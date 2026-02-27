@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rotina Pro V91 - Ultimate</title>
+    <link rel="manifest" href="rotina_manifest.json">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-512.png">
+    <link rel="icon" type="image/png" href="icon-512.png">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="css/rotina.css">
+</head>
+<body>
+
+<div id="appLoader">
+    <div class="loader-spinner"></div>
+    <h3 style="color:var(--text-muted); font-family:'Fredoka';">Carregando Rotina...</h3>
+</div>
+
+<div id="toast-container"></div>
+
+<button class="floating-donate-btn" onclick="abrirDoacao()" title="Apoiar"><i class="ph-fill ph-heart"></i></button>
+
+<div id="donationOverlay">
+    <div class="donation-content">
+        <button onclick="fecharDoacao()" style="position:absolute; top:15px; right:15px; background:none; border:none; color:#aaa; font-size:1.5rem; cursor:pointer;">&times;</button>
+        <i class="ph-duotone ph-heart" style="font-size: 4rem; color: var(--pop-pink);"></i>
+        <h2>Apoie o Projeto</h2>
+        <p style="color: #aaa; margin-bottom: 20px;">Este app é mantido com carinho. Considere pagar um café para manter os servidores online! ☕</p>
+        <button class="btn-donate" onclick="fazerDoacao()">APOIAR (R$ 2,00)</button>
+        <button class="btn-free" onclick="usarGratis()">EM OUTRO MOMENTO</button>
+    </div>
+</div>
+
+<div id="installModal">
+    <div class="install-content">
+        <div class="install-icon-wrapper">
+            <img src="icon-512.png" alt="Icon" style="width:60px; border-radius:15px; box-shadow:0 0 15px var(--pop-cyan);">
+        </div>
+        <h2 style="color:white; margin:15px 0 5px;">Instalar App</h2>
+        <p style="color:#aaa; font-size:0.9rem; margin-bottom:20px;">Instale o <strong>Rotina Pro</strong> para ter tela cheia, melhor performance e funcionar offline!</p>
+        <button class="btn-donate" onclick="triggerInstall()" style="background:var(--pop-cyan); color:#000; box-shadow:0 5px 20px rgba(5,213,255,0.4);"><i class="ph-bold ph-download-simple"></i> INSTALAR AGORA</button>
+        <button onclick="closeInstall()" style="background:none; border:none; color:#777; margin-top:15px; cursor:pointer; font-size:0.8rem; text-decoration:underline;">Continuar no Navegador</button>
+        <div id="iosInstructions" style="display:none; margin-top:15px; background:rgba(255,255,255,0.1); padding:10px; border-radius:10px; font-size:0.8rem; text-align:left;">
+            <p style="margin:0 0 5px; color:var(--pop-yellow);"><strong>No iPhone:</strong></p>
+            1. Toque no botão Compartilhar <i class="ph-bold ph-export"></i> abaixo.<br>
+            2. Selecione <strong>"Adicionar à Tela de Início"</strong>.
+        </div>
+    </div>
+</div>
+
+<div id="adminModal">
+    <div class="admin-content">
+        <button onclick="fecharAdmin()" style="position:absolute; top:15px; right:15px; background:none; border:none; color:var(--pop-green); font-size:1.5rem; cursor:pointer;">&times;</button>
+        <h2 style="color:var(--pop-green); margin-top:0;">Painel de Controle</h2>
+        <label class="admin-label">Chave Global da IA (Groq API)</label>
+        <input type="text" id="adminApiKey" class="admin-input" placeholder="gsk_...">
+        <label class="admin-label">Mensagem do Dia (Global)</label>
+        <textarea id="adminGlobalMsg" class="admin-input" rows="3" placeholder="Ex: Manutenção amanhã..."></textarea>
+        <button class="btn-donate" style="background:var(--pop-green); color:#000; box-shadow:0 8px 20px rgba(0,255,159,0.3);" onclick="salvarAdminConfig()">SALVAR CONFIGURAÇÃO</button>
+    </div>
+</div>
+
+<div id="masterPanelModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9000; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+    <div class="admin-content" style="max-width:800px; max-height:90vh; overflow-y:auto; width:95%; border: 2px solid var(--pop-purple); box-shadow: 0 0 50px rgba(138, 43, 226, 0.3);">
+        <button onclick="document.getElementById('masterPanelModal').style.display='none'" style="position:absolute; top:15px; right:15px; background:none; border:none; color:var(--pop-green); font-size:1.5rem; cursor:pointer;">&times;</button>
+        <h2 style="color:var(--pop-cyan); border-bottom:1px solid #333; padding-bottom:10px; margin-top:0;">PAINEL MASTER <i class="ph-fill ph-crown" style="color:gold"></i></h2>
+        <div style="display:flex; gap:10px; margin-bottom:20px;">
+            <button onclick="showMasterTab('config')" class="quest-btn" style="margin:0; background:var(--card-bg); color:white; border:1px solid var(--pop-purple);">Configurações</button>
+            <button onclick="showMasterTab('users')" class="quest-btn" style="margin:0; background:var(--card-bg); color:white; border:1px solid var(--pop-green);">Usuários Online</button>
+        </div>
+        <div id="tab-master-config">
+            <h4 style="color:var(--text-muted)">SEGURANÇA DO SISTEMA</h4>
+            <label class="admin-label">Chave API Groq (IA)</label>
+            <input type="text" id="masterApiKey" class="admin-input" placeholder="gsk_...">
+            <label class="admin-label">Senha de Acesso (Anti-F12)</label>
+            <input type="text" id="masterAdminPass" class="admin-input" placeholder="Senha para suporte local...">
+            <label class="admin-label">Mensagem Global (Aviso)</label>
+            <textarea id="masterGlobalMsg" class="admin-input" rows="2" placeholder="Ex: Manutenção agendada..."></textarea>
+            <button class="btn-donate" style="background:var(--pop-cyan); color:#000; font-weight:bold;" onclick="salvarMasterConfig()">SALVAR ALTERAÇÕES</button>
+        </div>
+        <div id="tab-master-users" style="display:none;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-size:0.9rem; color:var(--text-muted);">
+                <span id="totalUsersCount">Carregando...</span>
+                <button onclick="carregarUsuariosReais()" style="background:none; border:1px solid var(--pop-green); color:var(--pop-green); padding:5px 10px; border-radius:5px; cursor:pointer;"><i class="ph-bold ph-arrows-clockwise"></i> Atualizar</button>
+            </div>
+            <div id="usersListContainer" style="display:grid; gap:10px;"></div>
+        </div>
+    </div>
+</div>
+
+<div id="bibleReaderModal">
+    <div class="reader-content">
+        <div class="reader-header">
+            <h3 style="margin:0" id="bibleChapterTitle">Leitura do Dia</h3>
+            <button onclick="closeReader()" style="background:none; border:none; color:white; font-size:1.5rem;"><i class="ph-bold ph-x"></i></button>
+        </div>
+        <div class="reading-progress-bar"><div class="reading-progress-fill" id="readingProgress"></div></div>
+        <div class="reader-body" id="bibleTextContent">Carregando...</div>
+        <div class="reader-body" id="quizContent" style="display:none;">
+            <div class="quiz-container">
+                <i class="ph-fill ph-brain" style="font-size:4rem; color:var(--pop-purple); margin-bottom:20px; filter: drop-shadow(0 0 10px var(--pop-purple));"></i>
+                <div id="devotionalText" class="quiz-devotional"></div>
+                <div class="quiz-question-title">PERGUNTA DO SÁBIO</div>
+                <p id="quizQuestionText" class="quiz-question-text">Carregando Desafio...</p>
+                <div class="quiz-options" id="quizOptions"></div>
+            </div>
+        </div>
+        <div class="reader-footer" id="readerFooter">
+            <button id="btnConfirmRead" class="confirm-read-btn" onclick="startQuiz()">LEIA ATÉ O FIM...</button>
+        </div>
+    </div>
+</div>
+
+<div id="sideQuestModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; align-items:center; justify-content:center; backdrop-filter:blur(5px);">
+    <div class="admin-content" style="border: 2px solid var(--pop-green); box-shadow: 0 0 30px rgba(0, 255, 159, 0.2);">
+        <button onclick="closeSideQuest()" style="position:absolute; top:15px; right:15px; background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+        <i class="ph-duotone ph-dice-three" style="font-size:4rem; color:var(--pop-green); margin-bottom:10px;"></i>
+        <h2 style="color:white; margin-top:0;" id="sqTitle">Gerando Missão...</h2>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:20px;" id="sqDesc">A IA está escolhendo o seu desafio.</p>
+        
+        <div id="sqRewardInfo" style="display:none; background:rgba(0,0,0,0.3); padding:10px; border-radius:10px; margin-bottom:15px; border:1px dashed var(--pop-yellow);">
+            <strong style="color:var(--pop-yellow);">Recompensa: <span id="sqXP">0</span> XP</strong><br>
+            <span style="font-size:0.8rem; color:#aaa;">Tempo exigido: <span id="sqTime">0</span> min</span>
+        </div>
+
+        <button id="sqBtnAction" class="btn-donate" style="background:var(--pop-green); color:#000; box-shadow:0 5px 15px rgba(0,255,159,0.3);" onclick="startSideQuestTimer()" disabled>AGUARDE...</button>
+    </div>
+</div>
+
+<div id="profileEditModal">
+    <div class="admin-content">
+        <button onclick="document.getElementById('profileEditModal').classList.remove('show')" style="position:absolute; top:15px; right:15px; background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
+        <h2 style="color:var(--pop-cyan); margin-top:0;"><i class="ph-fill ph-paint-brush"></i> Loja VIP</h2>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:20px;">Ganhe Ouros 🥇 para desbloquear privilégios!</p>
+        <div class="unlock-box" id="boxNick"><label class="admin-label">Nickname <span id="reqNick" class="req-badge">1 🥇</span></label><input type="text" id="editNickname" class="admin-input" placeholder="Seu nome épico" maxlength="12"></div>
+        <div class="unlock-box" id="boxAvatar"><label class="admin-label">Avatar (Emoji) <span id="reqAvatar" class="req-badge">3 🥇</span></label><input type="text" id="editAvatar" class="admin-input" placeholder="Ex: 🦊, 🚀, 💀" maxlength="2"></div>
+        <div class="unlock-box" id="boxColor"><label class="admin-label">Cor Neon do Tema <span id="reqColor" class="req-badge">5 🥇</span></label><input type="color" id="editColor" class="admin-input" style="height:50px; padding:5px;"></div>
+        <button class="btn-donate" style="background:var(--pop-cyan); color:#000;" onclick="saveProfileEdit()">SALVAR PERFIL</button>
+    </div>
+</div>
+
+<div class="app-container" id="mainAppContainer">
+    <div id="view-home" class="view-section active">
+        <div id="globalMessageArea"></div>
+        <div class="header-simple">
+            <div><h1 class="header-title">FOCO</h1><div id="headerDate" class="header-date">...</div></div>
+            <div><button class="btn-icon-small" id="alarmToggle" onclick="toggleAlarm()"><i class="ph-fill ph-bell"></i></button></div>
+        </div>
+        
+        <div class="timer-wrapper">
+            <svg class="timer-svg" viewBox="0 0 240 240"><circle class="timer-circle-bg" cx="120" cy="120" r="110"></circle><circle class="timer-circle-progress" id="timerCircle" cx="120" cy="120" r="110"></circle></svg>
+            <div class="timer-info"><div class="timer-current-task" id="timerTaskName">Livre</div><div class="timer-countdown" id="timerCountdown">00:00</div><div class="timer-next" id="timerNextLabel">--</div></div>
+        </div>
+
+        <div style="text-align:center; margin-top:-10px; margin-bottom:20px;">
+            <button class="quest-btn" id="btnDeepWork" onclick="startDeepWork()" style="width:auto; padding:8px 20px; font-size:0.85rem; background:linear-gradient(45deg, #ff2a6d, #c01e52); margin-top:0; border-radius:20px; box-shadow:0 4px 10px rgba(255,42,109,0.3);"><i class="ph-bold ph-brain"></i> Modo Deep Work (25m)</button>
+        </div>
+
+        <div class="quote-box" id="dailyQuote" style="text-align:center; padding:15px; font-style:italic; color:var(--text-muted);">"Carregando..."</div>
+        
+        <div class="quest-card">
+            <div class="quest-header"><span class="quest-tag">MISSÃO DIÁRIA</span><span class="quest-xp">+50 XP</span></div>
+            <h3 style="margin:5px 0;">Leitura Bíblica 📖</h3>
+            <button class="quest-btn" id="btnBibleQuest" onclick="openBibleReader()">LER AGORA</button>
+            <div style="margin-top:10px; font-weight:bold; font-size:0.9rem;" id="bibleStreak">🔥 0 dias</div>
+        </div>
+
+        <div class="quest-card" style="border-color:var(--pop-green)">
+            <div class="quest-header"><span class="quest-tag" style="background:rgba(0,255,159,0.1); color:var(--pop-green);">SURPRESA</span><span class="quest-xp">+XP Variável</span></div>
+            <h3 style="margin:5px 0;">Desafio Aleatório IA 🎲</h3>
+            <button class="quest-btn" style="background:linear-gradient(45deg, var(--pop-green), #00b377); color:#000;" onclick="openSideQuest()">SORTEAR MISSÃO</button>
+        </div>
+    </div>
+
+    <div id="view-tasks" class="view-section">
+        <div class="header-simple"><h1 class="header-title">ROTINA</h1></div>
+        <div class="day-selector">
+            <button class="day-btn" id="btnDay0" onclick="switchViewDay(0)">D</button>
+            <button class="day-btn" id="btnDay1" onclick="switchViewDay(1)">S</button>
+            <button class="day-btn" id="btnDay2" onclick="switchViewDay(2)">T</button>
+            <button class="day-btn" id="btnDay3" onclick="switchViewDay(3)">Q</button>
+            <button class="day-btn" id="btnDay4" onclick="switchViewDay(4)">Q</button>
+            <button class="day-btn" id="btnDay5" onclick="switchViewDay(5)">S</button>
+            <button class="day-btn" id="btnDay6" onclick="switchViewDay(6)">S</button>
+        </div>
+        <div class="input-group">
+            <div class="full-width" style="display:grid; grid-template-columns: 1fr 2fr auto; gap:10px;">
+                <input type="time" id="taskTime">
+                <input type="text" id="taskDesc" placeholder="Tarefa...">
+                <button class="add-btn" id="mainActionBtn" onclick="handleAction()"><i class="ph-bold ph-plus"></i></button>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; margin-top:10px; gap: 10px;">
+                <select id="taskCategory"><option value="trabalho">Trabalho</option><option value="eclesiastico">Igreja</option><option value="saude">Saúde</option><option value="estudos">Estudos</option><option value="casa">Casa</option><option value="lazer">Lazer</option><option value="outros">Outros</option></select>
+                <div class="repeat-wrapper">
+                    <button class="repeat-btn" id="rep0" onclick="toggleRepeat(0)">D</button>
+                    <button class="repeat-btn" id="rep1" onclick="toggleRepeat(1)">S</button>
+                    <button class="repeat-btn" id="rep2" onclick="toggleRepeat(2)">T</button>
+                    <button class="repeat-btn" id="rep3" onclick="toggleRepeat(3)">Q</button>
+                    <button class="repeat-btn" id="rep4" onclick="toggleRepeat(4)">Q</button>
+                    <button class="repeat-btn" id="rep5" onclick="toggleRepeat(5)">S</button>
+                    <button class="repeat-btn" id="rep6" onclick="toggleRepeat(6)">S</button>
+                </div>
+            </div>
+            <div id="editControls" style="display:none; text-align:right; margin-top:10px;"><button onclick="cancelEdit()" style="background:none; border:none; color:#aaa;">Cancelar Edição</button></div>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+
+    <div id="view-profile" class="view-section">
+        <div class="header-simple">
+            <h1 class="header-title">PERFIL</h1>
+            <button class="btn-icon-small" onclick="toggleTheme()"><i class="ph-fill ph-sun"></i></button>
+        </div>
+        <div class="gamification-bar">
+            <div class="hud-row-1"><div class="level-badge" id="userLevelBadge">Nível 1</div><div class="score-display">XP: <span id="userScore">0</span></div></div>
+            <div class="medals-display">
+                <div class="medal-item m-gold"><div class="medal-icon">🥇</div><div class="medal-val" id="cntGold">0</div></div>
+                <div class="medal-item m-silver"><div class="medal-icon">🥈</div><div class="medal-val" id="cntSilver">0</div></div>
+                <div class="medal-item m-bronze"><div class="medal-icon">🥉</div><div class="medal-val" id="cntBronze">0</div></div>
+            </div>
+        </div>
+
+        <div class="dash-card">
+            <div class="dash-title">MURAL DE TROFÉUS</div>
+            <div class="trophy-grid">
+                <div class="trophy-item" id="trophyOwl" title="Coruja: Completar tarefa de madrugada"><div class="trophy-icon">🦉</div><div class="trophy-name">Coruja</div></div>
+                <div class="trophy-item" id="trophyMachine" title="Máquina: Atingir Combo x5"><div class="trophy-icon">🔥</div><div class="trophy-name">Máquina</div></div>
+                <div class="trophy-item" id="trophyVeteran" title="Veterano: Ofensiva de 7 Dias na IA"><div class="trophy-icon">🗓️</div><div class="trophy-name">Veterano</div></div>
+            </div>
+        </div>
+
+        <div class="dash-card" style="border: 2px solid var(--pop-yellow); background: linear-gradient(135deg, var(--card-bg), rgba(255,215,0,0.05)); box-shadow: 0 0 20px rgba(255, 215, 0, 0.15);">
+            <div class="dash-title" style="color:var(--pop-yellow); font-size:1.1rem; border-bottom: 1px dashed rgba(255,215,0,0.3); margin-bottom: 15px; padding-bottom: 10px; text-align:center;"><i class="ph-fill ph-crown"></i> TOP 3 GLOBAL (XP)</div>
+            <div id="leaderboardList"><div style="text-align:center; color:var(--text-muted); font-size:0.9rem;">Carregando lendas...</div></div>
+        </div>
+
+        <div class="dash-card player-card">
+            <div class="dash-title">CARTÃO DE JOGADOR</div>
+            <div style="display:flex; align-items:center; gap:15px; margin-bottom:15px;">
+                <div id="displayAvatar" style="font-size:3rem; background:rgba(255,255,255,0.05); padding:10px; border-radius:50%; border:2px solid var(--pop-cyan); width:70px; height:70px; display:flex; justify-content:center; align-items:center;">👤</div>
+                <div>
+                    <h2 id="displayNickname" style="margin:0; color:var(--text); font-size:1.5rem;">Jogador</h2>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin:0;" id="displayUserEmail">...</p>
+                </div>
+            </div>
+            <button class="quest-btn" style="margin-top:0; background:var(--input-bg); color:var(--text); border:1px solid var(--pop-cyan);" onclick="openProfileEdit()"><i class="ph-bold ph-pencil-simple"></i> Personalizar Perfil</button>
+            <button onclick="window.forceDownloadCloud()" style="margin-top:10px; width:100%; font-size:0.8rem; background:transparent; border:1px dashed var(--pop-cyan); color:var(--pop-cyan); padding:8px 12px; border-radius:8px; cursor:pointer;">Forçar Sincronização (Nuvem)</button>
+            <p style="font-size:0.7rem; color:var(--pop-pink); cursor:pointer; text-decoration:underline; text-align:center; margin-top:15px;" onclick="window.logoutUser()">Sair da Conta</p>
+        </div>
+
+        <div class="daily-progress-container">
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem;"><span>Progresso Hoje</span><span id="progressText">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="dayProgressBar"></div><div class="medal-marker" style="left:50%;" title="Bronze"></div><div class="medal-marker" style="left:70%;" title="Prata"></div></div>
+        </div>
+        <button class="evaluate-btn" id="btnEvaluate" onclick="evaluateDay()"><i class="ph-fill ph-trophy"></i> Avaliar Desempenho</button>
+        <div class="dash-card"><div class="dash-title">STATUS</div><p style="color:var(--pop-green)">Firebase: <span id="statusFirebase">Conectando...</span></p><p style="color:var(--pop-cyan)">IA (Groq): <span id="statusIA">Aguardando Nuvem...</span></p></div>
+        <div class="dash-card"><div class="dash-title">NEGLIGENCIADAS</div><div id="dashSkippedList">...</div></div>
+        <div class="dash-card"><div class="dash-title">DIÁRIO</div><textarea id="journalInput" class="journal-area" oninput="saveJournal()" placeholder="Notas do dia..."></textarea></div>
+        <div style="margin-top:20px; border-top:1px dashed #555; padding-top:20px;">
+            <button class="backup-btn btn-download" onclick="exportBackup()">BACKUP</button>
+            <button class="backup-btn btn-restore" onclick="document.getElementById('backupInput').click()">RESTAURAR</button>
+            <input type="file" id="backupInput" style="display:none" onchange="importBackup(this)">
+            <button class="backup-btn" onclick="clearHistory()" style="color:var(--pop-pink); border:1px solid var(--pop-pink); margin-top:10px;">RESETAR TUDO (LOCAL)</button>
+        </div>
+    </div>
+    
+    <nav class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab('view-home', this)"><i class="ph-fill ph-house"></i> FOCO</button>
+        <button class="nav-btn" onclick="switchTab('view-tasks', this)"><i class="ph-fill ph-check-square"></i> ROTINA</button>
+        <button class="nav-btn" onclick="switchTab('view-profile', this)"><i class="ph-fill ph-user-circle"></i> PERFIL</button>
+    </nav>
+</div>
+
+<script type="module" src="js/rotina.js"></script>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('rotinasw.js')
+            .then(reg => console.log("SW Registrado com sucesso!"))
+            .catch(err => console.log('Falha no registro do SW:', err));
+    }
+</script>
+</body>
+</html>

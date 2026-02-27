@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Acesso - Rotina Pro</title>
+    <link rel="manifest" href="rotina_manifest.json">
+    <meta name="theme-color" content="#1a1a2e">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+<div class="login-container" id="loginBox">
+    <i class="ph-duotone ph-shield-check" style="font-size: 4.5rem; color: var(--pop-cyan); margin-bottom: 10px;"></i>
+    <h2 id="pageTitle">Bem-vindo</h2>
+    <p>Acesse sua rotina gamificada na nuvem.</p>
+    <input type="email" id="email" placeholder="Seu E-mail">
+    <input type="password" id="pass" placeholder="Sua Senha">
+    <button id="btnAction" onclick="handleAuth()">ENTRAR</button>
+    <div id="errorDisplay" class="error-msg">Erro aqui</div>
+    <span class="toggle-link" id="toggleBtn" onclick="toggleMode()">Não tem conta? Cadastre-se.</span>
+</div>
+<script type="module" src="js/login.js"></script>
+</body>
+</html>

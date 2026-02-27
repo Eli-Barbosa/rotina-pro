@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ativação - Rotina Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+
+    <style>
+        :root { --bg: #1a1a2e; --card-bg: #16213e; --text: #ffffff; --pop-green: #00ff9f; --pop-cyan: #05d5ff; }
+        * { box-sizing: border-box; }
+        body {
+            background-color: var(--bg); color: var(--text); font-family: 'Nunito', sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; padding: 20px;
+        }
+        .card {
+            background: var(--card-bg); padding: 30px; border-radius: 25px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5); max-width: 450px; width: 100%;
+            border: 2px solid var(--pop-green); animation: popIn 0.5s ease; text-align: center;
+        }
+        h1 { font-family: 'Fredoka', sans-serif; color: var(--pop-green); margin: 10px 0; font-size: 1.8rem; }
+        p { color: #a9a9a9; margin-bottom: 15px; font-size: 0.95rem; line-height: 1.5; }
+        
+        .step-box { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 15px; margin-bottom: 15px; text-align: left; }
+        .step-title { font-weight: bold; color: var(--pop-cyan); font-family: 'Fredoka', sans-serif; margin-bottom: 5px; display: block; }
+        
+        input {
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #444;
+            background: rgba(255,255,255,0.1); color: white; font-family: monospace;
+            text-align: center; font-size: 1rem; margin-top: 5px;
+        }
+        input:focus { outline: none; border-color: var(--pop-green); }
+
+        .btn {
+            background: var(--pop-green); color: #000; padding: 15px; border: none;
+            border-radius: 15px; font-size: 1.1rem; font-weight: 900; cursor: pointer;
+            width: 100%; display: block; margin-top: 15px; transition: 0.2s;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        .result-area {
+            margin-top: 20px; padding: 20px; background: #0f1526; border-radius: 15px;
+            border: 2px dashed var(--pop-cyan); display: none;
+        }
+        .key-display {
+            font-family: monospace; font-size: 1.2rem; color: var(--pop-cyan);
+            font-weight: bold; margin: 10px 0; word-break: break-all;
+        }
+        
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <i class="ph-fill ph-check-circle" style="font-size: 3.5rem; color: var(--pop-green);"></i>
+        <h1>Pagamento Aprovado!</h1>
+        <p>Para liberar seu acesso, siga os passos abaixo:</p>
+
+        <div class="step-box">
+            <span class="step-title">PASSO 1</span>
+            Copie o código <b>"ID desta máquina"</b> que aparece na tela preta de bloqueio do seu aplicativo.
+        </div>
+
+        <div class="step-box">
+            <span class="step-title">PASSO 2</span>
+            Cole o código aqui:
+            <input type="text" id="machineIdInput" placeholder="Ex: ID-X9Z1Y2">
+        </div>
+
+        <button class="btn" onclick="gerarLicencaUsuario()">GERAR MINHA CHAVE 🔓</button>
+
+        <div id="resultArea" class="result-area">
+            <p style="margin:0; font-size:0.8rem;">Sua Chave de Ativação:</p>
+            <div id="finalKey" class="key-display">...</div>
+            <button class="btn" style="background:var(--pop-cyan); font-size:0.9rem; padding:10px;" onclick="copiarChave()">COPIAR E VOLTAR AO APP</button>
+        </div>
+    </div>
+
+    <script>
+        // --- SEGURANÇA: ESSA CHAVE DEVE SER IGUAL NO INDEX.HTML ---
+        const SECRET_KEY_APP = "segredo_rotina_pro_v52_oficial"; 
+
+        function gerarLicencaUsuario() {
+            const idMaquina = document.getElementById('machineIdInput').value.trim().toUpperCase();
+            
+            if (idMaquina.length < 5) {
+                alert("Por favor, cole o ID da máquina corretamente.");
+                return;
+            }
+
+            try {
+                // Gera a assinatura matemática (HMAC SHA256)
+                const hmac = CryptoJS.HmacSHA256(idMaquina, SECRET_KEY_APP);
+                const hashCurto = hmac.toString(CryptoJS.enc.Hex).slice(0, 12).toUpperCase(); // Pega 12 caracteres
+                
+                // Formato Final: ID-HASH
+                const licencaFinal = `${idMaquina}-${hashCurto}`;
+
+                document.getElementById('finalKey').innerText = licencaFinal;
+                document.getElementById('resultArea').style.display = 'block';
+                
+            } catch (e) {
+                alert("Erro ao gerar. Tente recarregar a página.");
+            }
+        }
+
+        function copiarChave() {
+            const texto = document.getElementById('finalKey').innerText;
+            navigator.clipboard.writeText(texto);
+            alert("Chave copiada! Agora cole no aplicativo.");
+            // Opcional: tentar abrir o app se ele estiver instalado
+            window.location.href = "rotina.html"; 
+        }
+    </script>
+
+</body>
+</html>
